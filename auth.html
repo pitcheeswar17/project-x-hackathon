@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PROJECT X | Agent Access</title>
+    <meta name="description" content="PROJECT X — Hackathon Agent Login & Registration Portal" />
+    <link rel="stylesheet" href="app.css" />
+    <style>
+        /* ── Auth-specific styles ── */
+        .auth-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 500px;
+            padding: 2.5rem;
+            border-radius: 20px;
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            background: rgba(5, 11, 26, 0.88);
+            backdrop-filter: blur(24px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), transparent);
+        }
+
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-logo .logo-text {
+            font-family: var(--font-h);
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: var(--cyan);
+            text-shadow: 0 0 20px var(--cyan);
+            letter-spacing: 0.25em;
+        }
+
+        .auth-logo .logo-sub {
+            font-family: var(--font-m);
+            font-size: 0.65rem;
+            color: var(--dim);
+            letter-spacing: 0.2em;
+            margin-top: 0.3rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 0;
+            margin: 1.5rem 0;
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 0.7rem;
+            font-family: var(--font-h);
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            background: transparent;
+            border: none;
+            color: var(--dim);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            background: rgba(0, 245, 255, 0.12);
+            color: var(--cyan);
+            text-shadow: 0 0 8px var(--cyan);
+        }
+
+        .auth-panel {
+            display: none;
+        }
+
+        .auth-panel.active {
+            display: block;
+        }
+
+        .auth-card .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .auth-card .form-group label {
+            font-family: var(--font-m);
+            font-size: 0.65rem;
+            color: var(--purple);
+            letter-spacing: 0.15em;
+            display: block;
+            margin-bottom: 0.35rem;
+        }
+
+        .auth-card .form-group input,
+        .auth-card .form-group select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(0, 245, 255, 0.2);
+            border-radius: 6px;
+            color: var(--text);
+            font-family: var(--font-m);
+            font-size: 0.85rem;
+            padding: 0.7rem 1rem;
+            outline: none;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        .auth-card .form-group input:focus,
+        .auth-card .form-group select:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 14px rgba(0, 245, 255, 0.15);
+        }
+
+        .form-row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .auth-submit {
+            width: 100%;
+            margin-top: 0.5rem;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            border: none;
+            color: var(--bg);
+            font-family: var(--font-h);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.2em;
+            padding: 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: box-shadow 0.3s, transform 0.2s;
+        }
+
+        .auth-submit:hover {
+            box-shadow: 0 0 30px rgba(0, 245, 255, 0.45);
+            transform: translateY(-2px);
+        }
+
+        .auth-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-divider {
+            text-align: center;
+            margin: 0.75rem 0;
+            font-family: var(--font-m);
+            font-size: 0.65rem;
+            color: var(--dim);
+        }
+
+        .error-msg {
+            background: rgba(255, 46, 99, 0.1);
+            border: 1px solid rgba(255, 46, 99, 0.35);
+            color: var(--red);
+            font-family: var(--font-m);
+            font-size: 0.78rem;
+            padding: 0.65rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .auth-foot {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-family: var(--font-m);
+            font-size: 0.65rem;
+            color: var(--dim);
+            letter-spacing: 0.1em;
+        }
+
+        .auth-foot a {
+            color: var(--cyan);
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="matrixCanvas"></canvas>
+    <div class="scanlines"></div>
+
+    <div class="auth-wrap">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="logo-text">PROJECT_X</div>
+                <div class="logo-sub">// AGENT ACCESS PORTAL — ENCRYPTED</div>
+            </div>
+
+            <!-- TABS -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">🔐 LOGIN</button>
+                <button class="auth-tab" id="tab-register" onclick="switchTab('register')">⚡ REGISTER</button>
+            </div>
+
+            <!-- ERROR MESSAGE -->
+            <div class="error-msg" id="errorMsg"></div>
+
+            <!-- ── LOGIN PANEL ── -->
+            <div class="auth-panel active" id="panel-login">
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label>AGENT EMAIL</label>
+                        <input type="email" id="l-email" placeholder="you@college.edu" required />
+                    </div>
+                    <div class="form-group">
+                        <label>ACCESS CODE (PASSWORD)</label>
+                        <input type="password" id="l-pass" placeholder="••••••••" required />
+                    </div>
+                    <button type="submit" class="auth-submit" id="loginBtn">
+                        INITIATE ACCESS
+                    </button>
+                </form>
+                <div class="auth-divider">── encrypted connection ──</div>
+                <div class="auth-foot">
+                    No account? <a href="#" onclick="switchTab('register')">Register as Agent</a>
+                </div>
+            </div>
+
+            <!-- ── REGISTER PANEL ── -->
+            <div class="auth-panel" id="panel-register">
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label>FULL NAME</label>
+                        <input type="text" id="r-name" placeholder="Your Full Name" required />
+                    </div>
+                    <div class="form-group">
+                        <label>EMAIL ADDRESS</label>
+                        <input type="email" id="r-email" placeholder="you@college.edu" required />
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>PASSWORD</label>
+                            <input type="password" id="r-pass" placeholder="Min 6 chars" required />
+                        </div>
+                        <div class="form-group">
+                            <label>CONFIRM PASSWORD</label>
+                            <input type="password" id="r-pass2" placeholder="Re-enter" required />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>COLLEGE / UNIVERSITY</label>
+                        <input type="text" id="r-college" placeholder="e.g. NIT Trichy" required />
+                    </div>
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>DEPARTMENT</label>
+                            <input type="text" id="r-dept" placeholder="e.g. CSE" required />
+                        </div>
+                        <div class="form-group">
+                            <label>YEAR</label>
+                            <select id="r-year" required>
+                                <option value="">Select</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="5">5th Year</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>PREFERRED HACK TRACK</label>
+                        <select id="r-track">
+                            <option value="">Select Track (optional)</option>
+                            <option>AI / Machine Learning</option>
+                            <option>Cybersecurity</option>
+                            <option>Blockchain / Web3</option>
+                            <option>HealthTech</option>
+                            <option>ClimaTech</option>
+                            <option>EdTech &amp; Metaverse</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="auth-submit" id="registerBtn">
+                        CREATE AGENT PROFILE
+                    </button>
+                </form>
+                <div class="auth-foot" style="margin-top:1rem">
+                    Already registered? <a href="#" onclick="switchTab('login')">Login here</a>
+                </div>
+            </div>
+
+            <div class="auth-foot" style="margin-top:2rem; border-top:1px solid rgba(0,245,255,0.1); padding-top:1rem;">
+                <a href="index.html">← Back to Mission Briefing</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-client.js"></script>
+    <script>
+        // ── Tiny matrix canvas ──
+        (function () {
+            const c = document.getElementById('matrixCanvas');
+            const cx = c.getContext('2d');
+            c.width = window.innerWidth; c.height = window.innerHeight;
+            window.addEventListener('resize', () => { c.width = window.innerWidth; c.height = window.innerHeight; });
+            const cols = Math.floor(c.width / 18);
+            const drops = Array(cols).fill(1);
+            const chars = '01アイウエオカキクケコサシスセソタチツテト{}[]<>if()return;const=function'.split('');
+            function draw() {
+                cx.fillStyle = 'rgba(5,11,26,0.05)';
+                cx.fillRect(0, 0, c.width, c.height);
+                cx.fillStyle = 'rgba(0,245,255,0.35)';
+                cx.font = '13px "Share Tech Mono", monospace';
+                drops.forEach((y, i) => {
+                    const ch = chars[Math.floor(Math.random() * chars.length)];
+                    cx.fillText(ch, i * 18, y * 18);
+                    if (y * 18 > c.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                });
+            }
+            setInterval(draw, 55);
+        })();
+
+        // ── Tab switch ──
+        function switchTab(tab) {
+            document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+            document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+            document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+            document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+            showError('');
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = msg;
+            el.classList.toggle('show', !!msg);
+        }
+
+        function setLoading(btnId, loading, text) {
+            const btn = document.getElementById(btnId);
+            btn.disabled = loading;
+            btn.textContent = loading ? '⣾ PROCESSING...' : text;
+        }
+
+        // ── Check if already logged in ──
+        (async () => {
+            const session = await getSession();
+            if (session) {
+                const user = await getUser();
+                if (user) window.location.href = user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+            }
+        })();
+
+        // ── LOGIN ──
+        async function handleLogin(e) {
+            e.preventDefault();
+            showError('');
+            setLoading('loginBtn', true, 'INITIATE ACCESS');
+
+            const email = document.getElementById('l-email').value.trim();
+            const password = document.getElementById('l-pass').value;
+
+            try {
+                const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+
+                const profile = await getUser();
+                if (!profile) throw new Error('Profile not found. Contact admin.');
+
+                toast(`Welcome back, ${profile.name}! Redirecting...`, 'success');
+                setTimeout(() => {
+                    window.location.href = profile.role === 'admin' ? 'admin.html' : 'dashboard.html';
+                }, 1000);
+            } catch (err) {
+                showError(err.message || 'Login failed. Check credentials.');
+                setLoading('loginBtn', false, 'INITIATE ACCESS');
+            }
+        }
+
+        // ── REGISTER ──
+        async function handleRegister(e) {
+            e.preventDefault();
+            showError('');
+
+            const name = document.getElementById('r-name').value.trim();
+            const email = document.getElementById('r-email').value.trim();
+            const pass = document.getElementById('r-pass').value;
+            const pass2 = document.getElementById('r-pass2').value;
+            const college = document.getElementById('r-college').value.trim();
+            const dept = document.getElementById('r-dept').value.trim();
+            const year = parseInt(document.getElementById('r-year').value);
+            const track = document.getElementById('r-track').value;
+
+            if (pass !== pass2) return showError('Passwords do not match.');
+            if (pass.length < 6) return showError('Password must be at least 6 characters.');
+
+            setLoading('registerBtn', true, 'CREATE AGENT PROFILE');
+
+            try {
+                // First check if registration is open
+                const settings = await getSettings();
+                if (!settings?.registration_open) {
+                    throw new Error('Registration is currently closed. Check back soon.');
+                }
+
+                const { data, error } = await sb.auth.signUp({
+                    email, password: pass,
+                    options: { data: { name, role: 'student' } }
+                });
+                if (error) throw error;
+
+                // Update profile with full details
+                if (data.user) {
+                    await sb.from('profiles').upsert({
+                        id: data.user.id,
+                        name, email, role: 'student',
+                        college, department: dept, year, track
+                    });
+                }
+
+                toast('🎉 Agent profile created! Check your email to confirm.', 'success');
+                setTimeout(() => switchTab('login'), 2000);
+            } catch (err) {
+                showError(err.message || 'Registration failed.');
+            } finally {
+                setLoading('registerBtn', false, 'CREATE AGENT PROFILE');
+            }
+        }
+    </script>
+</body>
+
+</html>

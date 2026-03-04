@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PROJECT X | Student Dashboard</title>
+  <link rel="stylesheet" href="app.css" />
+  <style>
+    .team-status-section {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .team-info-card,
+    .team-code-card {
+      padding: 1.8rem;
+    }
+
+    .team-code-card {
+      text-align: center;
+    }
+
+    .no-team-cta {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .no-team-cta .nct-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    .no-team-cta h3 {
+      font-family: var(--font-h);
+      font-size: 1.1rem;
+      color: var(--white);
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.1em;
+    }
+
+    .no-team-cta p {
+      color: var(--dim);
+      font-size: 0.88rem;
+      line-height: 1.8;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-nav {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid rgba(255, 30, 30, 0.1);
+      padding-bottom: 0.5rem;
+    }
+
+    .tab-nav-btn {
+      font-family: var(--font-h);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      padding: 0.5rem 1.2rem;
+      border-radius: 6px 6px 0 0;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--dim);
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+
+    .tab-nav-btn.active {
+      border-color: rgba(255, 30, 30, 0.3);
+      border-bottom-color: var(--bg);
+      color: var(--white);
+      background: rgba(255, 30, 30, 0.06);
+      margin-bottom: -1px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .profile-item .pi-label {
+      font-family: var(--font-m);
+      font-size: 0.65rem;
+      color: var(--white);
+      letter-spacing: 0.12em;
+      margin-bottom: 0.3rem;
+    }
+
+    .profile-item .pi-val {
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .submit-guard {
+      background: rgba(255, 30, 30, 0.04);
+      border: 1px solid rgba(255, 30, 30, 0.15);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .submit-guard h4 {
+      font-family: var(--font-h);
+      font-size: 0.78rem;
+      color: var(--red);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    .submit-checklist {
+      list-style: none;
+      font-family: var(--font-m);
+      font-size: 0.78rem;
+      line-height: 2;
+    }
+
+    .submit-checklist .ok {
+      color: var(--green);
+    }
+
+    .submit-checklist .fail {
+      color: var(--red);
+    }
+
+    @media (max-width: 768px) {
+      .team-status-section {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="matrixCanvas"></canvas>
+  <div class="scanlines"></div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <a href="index.html" class="topbar-logo">
+      <span class="bracket">[</span>PROJECT_X<span class="bracket">]</span>
+    </a>
+    <div class="topbar-user-info">
+      <span class="topbar-name" id="tbName">Loading...</span>
+      <span class="topbar-role">STUDENT</span>
+      <button class="btn-logout" onclick="signOut()">⬡ LOGOUT</button>
+    </div>
+  </div>
+
+  <div class="app-wrap">
+    <div class="page-body" id="pageBody">
+      <!-- Loading -->
+      <div class="spinner-wrap" id="loadingState">
+        <div class="spinner"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    // ── Matrix canvas ──
+    (function () {
+      const c = document.getElementById('matrixCanvas'), cx = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = Math.floor(c.width / 20), drops = Array(cols).fill(1);
+      const chars = '01{}<>if()return;const=class function async await'.split(' ').join('').split('');
+      function draw() {
+        cx.fillStyle = 'rgba(5,11,26,0.05)'; cx.fillRect(0, 0, c.width, c.height);
+        cx.fillStyle = 'rgba(255,30,30,0.28)'; cx.font = '12px "Share Tech Mono"';
+        drops.forEach((y, i) => {
+          cx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 20, y * 20);
+          if (y * 20 > c.height && Math.random() > 0.975) drops[i] = 0; drops[i]++;
+        });
+      }
+      setInterval(draw, 60);
+    })();
+
+    let currentUser = null;
+    let currentTeam = null;
+    let regOpen = true;
+    let teamMembers = [];
+
+    // ── INIT ──
+    (async () => {
+      currentUser = await requireAuth('student');
+      if (!currentUser) return;
+
+      document.getElementById('tbName').textContent = currentUser.name;
+
+      const settings = await getSettings();
+      regOpen = settings?.registration_open ?? true;
+
+      await loadTeam();
+      renderDashboard();
+    })();
+
+    async function loadTeam() {
+      if (!currentUser.team_id) { currentTeam = null; return; }
+      const { data } = await sb.from('teams')
+        .select('*')
+        .eq('id', currentUser.team_id)
+        .single();
+      currentTeam = data;
+      if (currentTeam) {
+        const { data: members } = await sb.from('team_members')
+          .select('*').eq('team_id', currentTeam.id);
+        teamMembers = members || [];
+      }
+    }
+
+    // ── MAIN RENDER ──
+    function renderDashboard() {
+      const pb = document.getElementById('pageBody');
+      pb.innerHTML = `
+        ${!regOpen && !currentTeam ? `
+          <div class="alert-banner warn">⚠️ Registration is currently CLOSED. You can view your team details but cannot create new teams.</div>
+        ` : ''}
+
+          <div class="stat-card" style="--c:var(--white)">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-n">${currentTeam ? '1' : '0'}</div>
+            <div class="stat-l">TEAM STATUS</div>
+          </div>
+          <div class="stat-card" style="--c:var(--red)">
+            <div class="stat-icon">👥</div>
+            <div class="stat-n">${currentTeam ? teamMembers.length : '—'}</div>
+            <div class="stat-l">TEAM MEMBERS</div>
+          </div>
+          <div class="stat-card" style="--c:${currentTeam ? (currentTeam.is_submitted ? 'var(--green)' : 'var(--gold)') : 'var(--dim)'}">
+            <div class="stat-icon">${currentTeam?.is_submitted ? '✅' : '📋'}</div>
+            <div class="stat-n" style="font-size:1rem">${currentTeam ? (currentTeam.is_submitted ? 'DONE' : 'DRAFT') : '—'}</div>
+            <div class="stat-l">SUBMISSION</div>
+          </div>
+          <div class="stat-card" style="--c:${regOpen ? 'var(--green)' : 'var(--red)'}">
+            <div class="stat-icon">${regOpen ? '🟢' : '🔴'}</div>
+            <div class="stat-n" style="font-size:1rem">${regOpen ? 'OPEN' : 'CLOSED'}</div>
+            <div class="stat-l">REGISTRATION</div>
+          </div>
+        </div>
+
+        <!-- TAB NAV -->
+        <div class="tab-nav">
+          <button class="tab-nav-btn active" onclick="switchPane('team')">🏆 MY TEAM</button>
+          <button class="tab-nav-btn" onclick="switchPane('profile')">👤 PROFILE</button>
+          <button class="tab-nav-btn" onclick="switchPane('submit')">🚀 SUBMIT</button>
+        </div>
+
+        <!-- TEAM TAB -->
+        <div class="tab-pane active" id="pane-team">
+          ${currentTeam ? renderTeamPane() : renderNoTeamPane()}
+        </div>
+
+        <!-- PROFILE TAB -->
+        <div class="tab-pane" id="pane-profile">
+          ${renderProfilePane()}
+        </div>
+
+        <!-- SUBMIT TAB -->
+        <div class="tab-pane" id="pane-submit">
+          ${renderSubmitPane()}
+        </div>
+      `;
+    }
+
+    // ── NO TEAM ──
+    function renderNoTeamPane() {
+      const closed = !regOpen;
+      return `
+        <div class="glass-card" style="padding:2rem">
+          <div class="tab-nav" style="margin-bottom:1.5rem">
+            <button class="tab-nav-btn active" onclick="switchTeamTab('create')">➕ CREATE TEAM</button>
+            <button class="tab-nav-btn" onclick="switchTeamTab('join')">🔗 JOIN TEAM</button>
+          </div>
+
+          <!-- CREATE TEAM -->
+          <div id="tt-create">
+            ${closed ? `<div class="alert-banner warn">⚠️ Registration is closed. Team creation is disabled.</div>` : ''}
+            <form onsubmit="createTeam(event)" class="form-grid" style="gap:1rem">
+              <div class="form-group">
+                <label>TEAM NAME</label>
+                <input id="ct-name" placeholder="e.g. Neural Ninjas" ${closed ? 'disabled' : ''} required/>
+              </div>
+              <div class="form-group">
+                <label>HACK TRACK</label>
+                <select id="ct-track" ${closed ? 'disabled' : ''} required>
+                  <option value="">Select Track</option>
+                  <option>AI / Machine Learning</option>
+                  <option>Cybersecurity</option>
+                  <option>Blockchain / Web3</option>
+                  <option>HealthTech</option>
+                  <option>ClimaTech</option>
+                  <option>EdTech &amp; Metaverse</option>
+                </select>
+              </div>
+              <div class="form-group span2">
+                <button type="submit" class="btn-primary" ${closed ? 'disabled' : ''}>⚡ CREATE TEAM</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- JOIN TEAM -->
+          <div id="tt-join" style="display:none">
+            ${closed ? `<div class="alert-banner warn">⚠️ Registration is closed.</div>` : ''}
+            <form onsubmit="joinTeam(event)" style="display:flex;gap:1rem;align-items:flex-end">
+              <div class="form-group" style="flex:1">
+                <label>TEAM JOIN CODE</label>
+                <input id="jt-code" placeholder="e.g. BX4K2P" style="text-transform:uppercase;letter-spacing:0.3em" maxlength="6" ${closed ? 'disabled' : ''} required/>
+              </div>
+              <button type="submit" class="btn-primary" style="margin-bottom:0" ${closed ? 'disabled' : ''}>JOIN TEAM</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchTeamTab(tab) {
+      document.getElementById('tt-create').style.display = tab === 'create' ? 'block' : 'none';
+      document.getElementById('tt-join').style.display = tab === 'join' ? 'block' : 'none';
+    }
+
+    // ── HAS TEAM ──
+    function renderTeamPane() {
+      const isLeader = currentTeam.leader_id === currentUser.id;
+      return `
+        <div class="team-status-section">
+          <!-- Team Info -->
+          <div class="glass-card team-info-card">
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.2rem">
+              <div>
+                <div style="font-family:var(--font-h);font-size:1.3rem;color:var(--red);text-shadow:0 0 10px var(--red)">${currentTeam.team_name}</div>
+                <div style="font-family:var(--font-m);font-size:0.68rem;color:var(--dim);margin-top:0.2rem">${currentTeam.track}</div>
+              </div>
+              <div style="margin-left:auto">${statusBadge(currentTeam.status)}</div>
+            </div>
+
+            ${currentTeam.admin_note ? `<div class="alert-banner info">💬 Admin Note: ${currentTeam.admin_note}</div>` : ''}
+
+            <div style="font-family:var(--font-m);font-size:0.68rem;color:var(--dim);letter-spacing:0.12em;margin-bottom:0.5rem">MEMBERS (${teamMembers.length}/4)</div>
+            <div class="member-chips">
+              ${teamMembers.map(m => `
+                <div class="member-chip">
+                  👤 ${m.member_name}
+                  ${isLeader && m.user_id !== currentUser.id ? `<span class="chip-rm" onclick="removeMember('${m.id}','${m.member_name}')">✕</span>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            ${isLeader && teamMembers.length < 4 && !currentTeam.is_submitted ? `
+              <form onsubmit="addMember(event)" style="display:flex;gap:0.75rem;margin-top:1rem;flex-wrap:wrap">
+                <input id="am-name" placeholder="Member name" style="background:rgba(0,0,0,0.6);border:1px solid rgba(255,30,30,0.2);border-radius:4px;color:var(--white);font-family:var(--font-m);padding:0.5rem 0.75rem;outline:none;flex:1;min-width:140px" required/>
+                <input id="am-email" type="email" placeholder="member@email.com" style="background:rgba(0,0,0,0.6);border:1px solid rgba(255,30,30,0.2);border-radius:4px;color:var(--white);font-family:var(--font-m);padding:0.5rem 0.75rem;outline:none;flex:1;min-width:160px" required/>
+                <button type="submit" class="btn-outline">+ ADD</button>
+              </form>
+            ` : ''}
+          </div>
+
+          <!-- Join Code -->
+          <div class="glass-card team-code-card">
+            <div style="font-family:var(--font-m);font-size:0.65rem;color:var(--dim);letter-spacing:0.2em;margin-bottom:0.5rem">TEAM JOIN CODE</div>
+            <div class="join-code-box" style="flex-direction:column;gap:0.5rem">
+              <div class="join-code">${currentTeam.join_code}</div>
+              <button class="copy-btn" onclick="copyCode('${currentTeam.join_code}')">📋 COPY</button>
+            </div>
+            <div style="font-family:var(--font-m);font-size:0.65rem;color:var(--dim);margin-top:1rem;line-height:1.8">
+              Share this code with your teammates so they can join your team.
+            </div>
+            ${currentTeam.submitted_at ? `
+              <div style="margin-top:1.5rem;font-family:var(--font-m);font-size:0.68rem;color:var(--green)">
+                ✅ Submitted ${fmtDate(currentTeam.submitted_at)}
+              </div>` : ''}
+          </div>
+        </div>
+
+        <!-- PROJECT DETAILS FORM -->
+        ${isLeader && !currentTeam.is_submitted ? `
+        <div class="glass-card form-card">
+          <div class="section-hd" style="margin-bottom:1.5rem">
+            <div class="tag">// PROJECT_DETAILS.json</div>
+            <h2>UPDATE PROJECT DETAILS</h2>
+          </div>
+          <form onsubmit="updateTeam(event)" class="form-grid">
+            <div class="form-group span2">
+              <label>PROJECT TITLE</label>
+              <input id="td-title" value="${currentTeam.project_title || ''}" placeholder="e.g. NeuralGuard — AI Threat Detection" required/>
+            </div>
+            <div class="form-group span2">
+              <label>PROBLEM STATEMENT</label>
+              <textarea id="td-problem" rows="3" placeholder="What problem are you solving?">${currentTeam.problem_statement || ''}</textarea>
+            </div>
+            <div class="form-group span2">
+              <label>PROJECT DESCRIPTION</label>
+              <textarea id="td-desc" rows="4" placeholder="Describe your solution, tech stack...">${currentTeam.project_description || ''}</textarea>
+            </div>
+            <div class="form-group">
+              <label>HACK TRACK</label>
+              <select id="td-track">
+                ${['AI / Machine Learning', 'Cybersecurity', 'Blockchain / Web3', 'HealthTech', 'ClimaTech', 'EdTech & Metaverse'].map(t =>
+        `<option ${currentTeam.track === t ? 'selected' : ''}>${t}</option>`
+      ).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>GITHUB / PROJECT LINK</label>
+              <input id="td-github" value="${currentTeam.github_link || ''}" placeholder="https://github.com/team/project"/>
+            </div>
+            <div class="form-group span2">
+              <div class="btn-row">
+                <button type="submit" class="btn-primary">💾 SAVE DETAILS</button>
+                <button type="button" class="btn-danger" onclick="leaveTeam()">⬡ DISBAND TEAM</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        ` : !isLeader ? `
+        <div class="glass-card" style="padding:1.5rem">
+          <div class="detail-grid">
+            <div><div class="dl">PROJECT TITLE</div><div class="dv">${currentTeam.project_title || '—'}</div></div>
+            <div><div class="dl">GITHUB LINK</div><div class="dv">${currentTeam.github_link ? `<a href="${currentTeam.github_link}" target="_blank" style="color:var(--white)">${currentTeam.github_link}</a>` : '—'}</div></div>
+            <div class="detail-grid" style="grid-column:span 2"><div class="dl">PROBLEM STATEMENT</div><div class="dv">${currentTeam.problem_statement || '—'}</div></div>
+          </div>
+          <div class="btn-row" style="margin-top:1.5rem">
+            <button class="btn-danger" onclick="leaveTeam()">← LEAVE TEAM</button>
+          </div>
+        </div>
+        ` : `
+        <div class="alert-banner info">✅ Final submission locked. Your project details are saved.</div>
+        `}
+      `;
+    }
+
+    // ── PROFILE PANE ──
+    function renderProfilePane() {
+      return `
+        <div class="glass-card form-card">
+          <div class="section-hd" style="margin-bottom:1.5rem">
+            <div class="tag">// AGENT_PROFILE.data</div>
+            <h2>YOUR PROFILE</h2>
+          </div>
+          <div class="profile-grid" style="margin-bottom:2rem">
+            <div class="profile-item"><div class="pi-label">NAME</div><div class="pi-val">${currentUser.name}</div></div>
+            <div class="profile-item"><div class="pi-label">EMAIL</div><div class="pi-val">${currentUser.email}</div></div>
+            <div class="profile-item"><div class="pi-label">COLLEGE</div><div class="pi-val">${currentUser.college || '—'}</div></div>
+            <div class="profile-item"><div class="pi-label">DEPARTMENT</div><div class="pi-val">${currentUser.department || '—'}</div></div>
+            <div class="profile-item"><div class="pi-label">YEAR</div><div class="pi-val">${currentUser.year ? currentUser.year + ' Year' : '—'}</div></div>
+            <div class="profile-item"><div class="pi-label">PREFERRED TRACK</div><div class="pi-val">${currentUser.track || '—'}</div></div>
+          </div>
+          <form onsubmit="updateProfile(event)" class="form-grid">
+            <div class="form-group">
+              <label>FULL NAME</label>
+              <input id="pr-name" value="${currentUser.name}" required/>
+            </div>
+            <div class="form-group">
+              <label>COLLEGE</label>
+              <input id="pr-college" value="${currentUser.college || ''}"/>
+            </div>
+            <div class="form-group">
+              <label>DEPARTMENT</label>
+              <input id="pr-dept" value="${currentUser.department || ''}"/>
+            </div>
+            <div class="form-group">
+              <label>YEAR</label>
+              <select id="pr-year">
+                ${[1, 2, 3, 4, 5].map(y => `<option value="${y}" ${currentUser.year == y ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>PHONE</label>
+              <input id="pr-phone" value="${currentUser.phone || ''}" placeholder="+91 XXXXX XXXXX"/>
+            </div>
+            <div class="form-group">
+              <label>PREFERRED TRACK</label>
+              <select id="pr-track">
+                ${['', 'AI / Machine Learning', 'Cybersecurity', 'Blockchain / Web3', 'HealthTech', 'ClimaTech', 'EdTech & Metaverse'].map(t =>
+        `<option value="${t}" ${currentUser.track === t ? 'selected' : ''}>${t || 'Not selected'}</option>`
+      ).join('')}
+              </select>
+            </div>
+            <div class="form-group span2">
+              <button type="submit" class="btn-primary">💾 UPDATE PROFILE</button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    // ── SUBMIT PANE ──
+    function renderSubmitPane() {
+      if (!currentTeam) return `
+        <div class="glass-card" style="padding:2rem;text-align:center">
+          <div style="font-size:2.5rem;margin-bottom:1rem">🚫</div>
+          <div style="font-family:var(--font-h);color:var(--dim);font-size:0.9rem">Create or join a team first to submit.</div>
+        </div>`;
+
+      const isLeader = currentTeam.leader_id === currentUser.id;
+      const checks = {
+        hasTitle: !!currentTeam.project_title,
+        hasProblem: !!currentTeam.problem_statement,
+        hasMembers: teamMembers.length >= 2,
+        isLeader,
+        notSubmitted: !currentTeam.is_submitted,
+      };
+      const allOk = Object.values(checks).every(Boolean);
+
+      if (currentTeam.is_submitted) return `
+        <div class="glass-card" style="padding:2.5rem;text-align:center">
+          <div style="font-size:3rem;margin-bottom:1rem">🎉</div>
+          <div style="font-family:var(--font-h);font-size:1.2rem;color:var(--green);margin-bottom:0.75rem">SUBMISSION COMPLETE!</div>
+          <div style="font-family:var(--font-m);color:var(--dim);font-size:0.8rem">Submitted: ${fmtDate(currentTeam.submitted_at)}</div>
+          <div style="margin-top:1.5rem">${statusBadge(currentTeam.status)}</div>
+        </div>`;
+
+      return `
+        <div class="glass-card form-card">
+          <div class="section-hd" style="margin-bottom:1.5rem">
+            <div class="tag">// FINAL_SUBMISSION.exe</div>
+            <h2>SUBMIT REGISTRATION</h2>
+          </div>
+
+          <div class="submit-guard">
+            <h4>✅ SUBMISSION CHECKLIST</h4>
+            <ul class="submit-checklist">
+              <li class="${checks.hasTitle ? 'ok' : 'fail'}">${checks.hasTitle ? '✓' : '✗'} Project title set</li>
+              <li class="${checks.hasProblem ? 'ok' : 'fail'}">${checks.hasProblem ? '✓' : '✗'} Problem statement added</li>
+              <li class="${checks.hasMembers ? 'ok' : 'fail'}">${checks.hasMembers ? '✓' : '✗'} At least 2 team members (current: ${teamMembers.length})</li>
+              <li class="${checks.isLeader ? 'ok' : 'fail'}">${checks.isLeader ? '✓' : '✗'} You are the team leader</li>
+            </ul>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" ${allOk ? '' : 'disabled'} onclick="submitTeam()">
+              🚀 FINAL SUBMIT
+            </button>
+            ${!allOk ? `<span style="font-family:var(--font-m);font-size:0.72rem;color:var(--dim)">Complete all checks above first</span>` : ''}
+          </div>
+
+          <div style="font-family:var(--font-m);font-size:0.72rem;color:var(--red);margin-top:1rem">
+            ⚠️ Once submitted, you cannot edit your team details.
+          </div>
+        </div>`;
+    }
+
+    // ── PANE SWITCH ──
+    function switchPane(name) {
+      ['team', 'profile', 'submit'].forEach(p => {
+        document.getElementById('pane-' + p)?.classList.remove('active');
+      });
+      document.querySelectorAll('.tab-nav-btn').forEach((b, i) => {
+        b.classList.toggle('active', ['team', 'profile', 'submit'][i] === name);
+      });
+      document.getElementById('pane-' + name)?.classList.add('active');
+    }
+
+    // ── ACTIONS ──
+    async function createTeam(e) {
+      e.preventDefault();
+      const name = document.getElementById('ct-name').value.trim();
+      const track = document.getElementById('ct-track').value;
+
+      const { data, error } = await sb.from('teams').insert({
+        team_name: name,
+        track,
+        leader_id: currentUser.id,
+      }).select().single();
+
+      if (error) { toast(error.message, 'error'); return; }
+
+      // Add self as first member
+      await sb.from('team_members').insert({
+        team_id: data.id,
+        user_id: currentUser.id,
+        member_name: currentUser.name,
+        member_email: currentUser.email,
+        college: currentUser.college,
+      });
+
+      // Update profile
+      await sb.from('profiles').update({ team_id: data.id }).eq('id', currentUser.id);
+      currentUser.team_id = data.id;
+
+      toast(`Team "${name}" created! Join code: ${data.join_code}`, 'success');
+      await loadTeam(); renderDashboard();
+    }
+
+    async function joinTeam(e) {
+      e.preventDefault();
+      const code = document.getElementById('jt-code').value.trim().toUpperCase();
+      const { data: team } = await sb.from('teams').select('*').eq('join_code', code).single();
+      if (!team) { toast('Invalid join code!', 'error'); return; }
+
+      const { data: mems } = await sb.from('team_members').select('id').eq('team_id', team.id);
+      if (mems.length >= 4) { toast('Team is full (max 4 members)', 'error'); return; }
+      if (team.is_submitted) { toast('This team has already submitted', 'error'); return; }
+
+      const { error } = await sb.from('team_members').insert({
+        team_id: team.id, user_id: currentUser.id,
+        member_name: currentUser.name, member_email: currentUser.email,
+        college: currentUser.college,
+      });
+      if (error) { toast(error.message, 'error'); return; }
+
+      await sb.from('profiles').update({ team_id: team.id }).eq('id', currentUser.id);
+      currentUser.team_id = team.id;
+
+      toast(`Joined team "${team.team_name}"!`, 'success');
+      await loadTeam(); renderDashboard();
+    }
+
+    async function addMember(e) {
+      e.preventDefault();
+      const name = document.getElementById('am-name').value.trim();
+      const email = document.getElementById('am-email').value.trim();
+      const { error } = await sb.from('team_members').insert({
+        team_id: currentTeam.id,
+        member_name: name, member_email: email,
+      });
+      if (error) { toast(error.message, 'error'); return; }
+      toast(`${name} added to team!`, 'success');
+      await loadTeam(); renderDashboard();
+    }
+
+    async function removeMember(memberId, name) {
+      const ok = await confirmModal('Remove Member', `Remove ${name} from the team?`);
+      if (!ok) return;
+      await sb.from('team_members').delete().eq('id', memberId);
+      // Clear their team_id in profiles
+      const { data: m } = await sb.from('team_members').select('user_id').eq('id', memberId).single();
+      if (m?.user_id) await sb.from('profiles').update({ team_id: null }).eq('id', m.user_id);
+      toast(`${name} removed.`, 'warn');
+      await loadTeam(); renderDashboard();
+    }
+
+    async function updateTeam(e) {
+      e.preventDefault();
+      const updates = {
+        project_title: document.getElementById('td-title').value.trim(),
+        problem_statement: document.getElementById('td-problem').value.trim(),
+        project_description: document.getElementById('td-desc').value.trim(),
+        track: document.getElementById('td-track').value,
+        github_link: document.getElementById('td-github').value.trim(),
+      };
+      const { error } = await sb.from('teams').update(updates).eq('id', currentTeam.id);
+      if (error) { toast(error.message, 'error'); return; }
+      toast('Team details saved!', 'success');
+      await loadTeam(); renderDashboard();
+    }
+
+    async function updateProfile(e) {
+      e.preventDefault();
+      const updates = {
+        name: document.getElementById('pr-name').value.trim(),
+        college: document.getElementById('pr-college').value.trim(),
+        department: document.getElementById('pr-dept').value.trim(),
+        year: parseInt(document.getElementById('pr-year').value),
+        phone: document.getElementById('pr-phone').value.trim(),
+        track: document.getElementById('pr-track').value,
+      };
+      const { error } = await sb.from('profiles').update(updates).eq('id', currentUser.id);
+      if (error) { toast(error.message, 'error'); return; }
+      Object.assign(currentUser, updates);
+      document.getElementById('tbName').textContent = currentUser.name;
+      toast('Profile updated!', 'success');
+      renderDashboard(); switchPane('profile');
+    }
+
+    async function submitTeam() {
+      const ok = await confirmModal('Final Submission', 'Submit your team? You cannot edit details after submission.');
+      if (!ok) return;
+      const { error } = await sb.from('teams').update({
+        is_submitted: true, submitted_at: new Date().toISOString()
+      }).eq('id', currentTeam.id);
+      if (error) { toast(error.message, 'error'); return; }
+      toast('🎉 Submitted! Good luck at PROJECT X!', 'success');
+      await loadTeam(); renderDashboard(); switchPane('submit');
+    }
+
+    async function leaveTeam() {
+      const isLeader = currentTeam.leader_id === currentUser.id;
+      const msg = isLeader
+        ? 'Disband the entire team? This cannot be undone!'
+        : 'Leave this team?';
+      const ok = await confirmModal('Leave Team', msg);
+      if (!ok) return;
+
+      if (isLeader) {
+        await sb.from('team_members').delete().eq('team_id', currentTeam.id);
+        await sb.from('profiles').update({ team_id: null }).eq('team_id', currentTeam.id);
+        await sb.from('teams').delete().eq('id', currentTeam.id);
+        toast('Team disbanded.', 'warn');
+      } else {
+        await sb.from('team_members').delete().eq('team_id', currentTeam.id).eq('user_id', currentUser.id);
+        await sb.from('profiles').update({ team_id: null }).eq('id', currentUser.id);
+        toast('Left team.', 'info');
+      }
+
+      currentUser.team_id = null;
+      await loadTeam(); renderDashboard();
+    }
+
+    function copyCode(code) {
+      navigator.clipboard.writeText(code);
+      toast(`Copied: ${code}`, 'info');
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="PROJECT X — The ultimate college hackathon. Hack the future. Build the impossible. Join now." />
+    <title>PROJECT X | Hack The Future</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-trail" id="cursorTrail"></div>
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="boot-logo">PROJECT_X</div>
+            <div class="boot-lines" id="bootLines"></div>
+            <div class="loading-bar-wrap">
+                <div class="loading-bar" id="loadingBar"></div>
+            </div>
+            <div class="loading-percent" id="loadingPercent">0%</div>
+        </div>
+    </div>
+
+    <!-- Digital Rain Canvas -->
+    <canvas id="matrixCanvas"></canvas>
+
+    <!-- Scanlines overlay -->
+    <div class="scanlines"></div>
+    <!-- Flicker overlay -->
+    <div class="flicker"></div>
+    <!-- Radar sweep -->
+    <div class="radar-sweep" id="radarSweep"></div>
+    <!-- Cursor glow -->
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <!-- Particle container -->
+    <div class="particles" id="particles"></div>
+
+    <!-- ══════ NAVIGATION ══════ -->
+    <nav id="navbar">
+        <div class="nav-inner">
+            <div class="nav-logo">
+                <span class="logo-bracket">[</span>
+                <span class="logo-text">PROJECT_X</span>
+                <span class="logo-bracket">]</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#about">ABOUT</a></li>
+                <li><a href="#tracks">TRACKS</a></li>
+                <li><a href="#prizes">PRIZES</a></li>
+                <li><a href="#terminal">TERMINAL</a></li>
+                <li><a href="#schedule">SCHEDULE</a></li>
+                <li><a href="#faq">FAQ</a></li>
+            </ul>
+            <div class="nav-actions">
+                <button id="soundToggle" class="btn-sound" onclick="toggleSound()">🔇 AUDIO OFF</button>
+                <button class="btn-login" onclick="window.location.href='auth.html'">LOG IN</button>
+                <button class="btn-register" onclick="window.location.href='auth.html'">REGISTER NOW</button>
+            </div>
+            <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+        <div class="mobile-menu" id="mobileMenu">
+            <a href="#about">ABOUT</a>
+            <a href="#tracks">TRACKS</a>
+            <a href="#sponsors">SPONSORS</a>
+            <a href="#schedule">SCHEDULE</a>
+            <a href="#faq">FAQ</a>
+            <button class="btn-login" onclick="window.location.href='auth.html'">LOG IN</button>
+            <button class="btn-register" onclick="window.location.href='auth.html'">REGISTER NOW</button>
+        </div>
+    </nav>
+
+    <!-- ══════ HERO SECTION ══════ -->
+    <section id="hero" class="hero-section">
+        <div class="hero-content">
+            <div class="system-badge">
+                <span class="badge-dot"></span>
+                SYSTEM ONLINE &nbsp;|&nbsp; CLEARANCE LEVEL: ELITE
+            </div>
+            <h1 class="glitch-title" data-text="PROJECT X">PROJECT X</h1>
+            <p class="subtitle">System Initialized. Awaiting Innovators.</p>
+
+            <div class="terminal-lines" id="terminalLines">
+                <div class="t-line"><span class="prompt">$&gt;</span> <span class="t-text" id="tl-0"></span><span
+                        class="cursor-blink">▋</span></div>
+                <div class="t-line hidden"><span class="prompt">$&gt;</span> <span class="t-text" id="tl-1"></span>
+                </div>
+                <div class="t-line hidden"><span class="prompt">$&gt;</span> <span class="t-text" id="tl-2"></span>
+                </div>
+                <div class="t-line hidden"><span class="prompt">$&gt;</span> <span class="t-text" id="tl-3"></span>
+                </div>
+                <div class="t-line hidden"><span class="prompt">$&gt;</span> <span class="t-text" id="tl-4"></span>
+                </div>
+            </div>
+
+            <div class="hero-ctas">
+                <button class="btn-primary" onclick="openModal('register')">
+                    <span class="btn-inner">⚡ REGISTER NOW</span>
+                    <div class="btn-glitch"></div>
+                </button>
+                <button class="btn-secondary" onclick="scrollToSection('about')">
+                    <span>⬇ EXPLORE MISSION</span>
+                </button>
+            </div>
+
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-num" data-target="1200">0</div>
+                    <div class="stat-label">HACKERS</div>
+                </div>
+                <div class="stat-divider">|</div>
+                <div class="stat-item">
+                    <div class="stat-num" data-target="48">0</div>
+                    <div class="stat-label">HOURS</div>
+                </div>
+                <div class="stat-divider">|</div>
+                <div class="stat-item">
+                    <div class="stat-num" data-target="100">0</div>
+                    <div class="stat-label">K PRIZE POOL</div>
+                </div>
+                <div class="stat-divider">|</div>
+                <div class="stat-item">
+                    <div class="stat-num" data-target="30">0</div>
+                    <div class="stat-label">TRACKS</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Countdown -->
+        <div class="countdown-wrap">
+            <div class="countdown-label">⏳ MISSION LAUNCHES IN</div>
+            <div class="countdown-timer">
+                <div class="cd-unit">
+                    <div class="cd-num" id="cd-days">00</div>
+                    <div class="cd-label">DAYS</div>
+                </div>
+                <div class="cd-colon">:</div>
+                <div class="cd-unit">
+                    <div class="cd-num" id="cd-hours">00</div>
+                    <div class="cd-label">HRS</div>
+                </div>
+                <div class="cd-colon">:</div>
+                <div class="cd-unit">
+                    <div class="cd-num" id="cd-mins">00</div>
+                    <div class="cd-label">MIN</div>
+                </div>
+                <div class="cd-colon">:</div>
+                <div class="cd-unit">
+                    <div class="cd-num" id="cd-secs">00</div>
+                    <div class="cd-label">SEC</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ ABOUT / STATUS SECTION ══════ -->
+    <section id="about" class="section-wrap">
+        <div class="section-header">
+            <div class="section-tag">// MISSION_BRIEFING.exe</div>
+            <h2 class="section-title">WHAT IS PROJECT X?</h2>
+        </div>
+        <div class="about-grid">
+            <div class="glass-card about-card">
+                <div class="card-icon">🧠</div>
+                <h3>Neural Innovation</h3>
+                <p>Push the boundaries of AI, ML, and quantum computing. Build systems that think, adapt, and evolve
+                    beyond human comprehension.</p>
+            </div>
+            <div class="glass-card about-card">
+                <div class="card-icon">🔐</div>
+                <h3>Cyber Defense</h3>
+                <p>Fortify the digital frontier. Create next-gen security protocols, zero-trust architectures, and
+                    unbreakable encryption engines.</p>
+            </div>
+            <div class="glass-card about-card">
+                <div class="card-icon">🌐</div>
+                <h3>Web3 & Metaverse</h3>
+                <p>Decode the decentralized future. Build dApps, smart contracts, and immersive digital realities that
+                    rewrite the laws of the internet.</p>
+            </div>
+            <div class="glass-card about-card featured-card">
+                <div class="card-icon">🚀</div>
+                <div class="featured-badge">FEATURED</div>
+                <h3>48-Hour Sprint</h3>
+                <p>Join 1200+ elite hackers, designers, and innovators. 48 hours of pure creation — no sleep, no limits,
+                    no mercy. Build the impossible.</p>
+                <div class="card-glow-bar"></div>
+            </div>
+            <div class="glass-card about-card">
+                <div class="card-icon">⚡</div>
+                <h3>Biotech & Health</h3>
+                <p>Hack the human code. Build apps that revolutionize diagnostics, drug discovery, mental health, and
+                    the future of human longevity.</p>
+            </div>
+            <div class="glass-card about-card">
+                <div class="card-icon">🛰️</div>
+                <h3>Space & Climate</h3>
+                <p>Engineer solutions for the planet and beyond. Climate models, satellite data pipelines, and green
+                    tech for a sustainable future.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ TRACKS SECTION ══════ -->
+    <section id="tracks" class="section-wrap">
+        <div class="section-header">
+            <div class="section-tag">// SELECT_YOUR_WEAPON.sh</div>
+            <h2 class="section-title">HACK TRACKS</h2>
+        </div>
+        <div class="tracks-grid">
+            <div class="track-card glass-card" style="--track-color: #00F5FF;">
+                <div class="track-num">01</div>
+                <div class="track-icon">🤖</div>
+                <h3>AI / Machine Learning</h3>
+                <p>Build intelligent systems, neural networks, and autonomous agents.</p>
+                <div class="track-glow"></div>
+            </div>
+            <div class="track-card glass-card" style="--track-color: #8B5CF6;">
+                <div class="track-num">02</div>
+                <div class="track-icon">🔐</div>
+                <h3>Cybersecurity</h3>
+                <p>Capture-the-flag challenges plus real-world defense building.</p>
+                <div class="track-glow"></div>
+            </div>
+            <div class="track-card glass-card" style="--track-color: #00F5FF;">
+                <div class="track-num">03</div>
+                <div class="track-icon">⛓️</div>
+                <h3>Blockchain / Web3</h3>
+                <p>Decentralized apps, NFTs, DeFi protocols, and smart contracts.</p>
+                <div class="track-glow"></div>
+            </div>
+            <div class="track-card glass-card" style="--track-color: #FF2E63;">
+                <div class="track-num">04</div>
+                <div class="track-icon">🧬</div>
+                <h3>HealthTech</h3>
+                <p>Digital therapeutics, wearables, genomics and medical AI.</p>
+                <div class="track-glow"></div>
+            </div>
+            <div class="track-card glass-card" style="--track-color: #8B5CF6;">
+                <div class="track-num">05</div>
+                <div class="track-icon">🌍</div>
+                <h3>ClimaTech</h3>
+                <p>Carbon tracking, renewable energy, and environmental intelligence.</p>
+                <div class="track-glow"></div>
+            </div>
+            <div class="track-card glass-card" style="--track-color: #FF2E63;">
+                <div class="track-num">06</div>
+                <div class="track-icon">🎮</div>
+                <h3>EdTech & Metaverse</h3>
+                <p>AR/VR learning, immersive worlds, and gamified education.</p>
+                <div class="track-glow"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ PRIZES SECTION ══════ -->
+    <section id="prizes" class="section-wrap prizes-section">
+        <div class="section-header">
+            <div class="section-tag">// REWARD_MATRIX.decrypt</div>
+            <h2 class="section-title">PRIZE ARSENAL</h2>
+        </div>
+        <div class="prizes-grid">
+
+            <div class="prize-card glass-card prize-gold">
+                <div class="prize-rank">🥇 RANK 01</div>
+                <div class="prize-crown">👑</div>
+                <div class="prize-title">GRAND CHAMPION</div>
+                <div class="prize-amount">₹1,00,000</div>
+                <ul class="prize-perks">
+                    <li>💼 Internship Offers — Top 5 Tech Corps</li>
+                    <li>🤝 VC Meeting — Direct Investor Access</li>
+                    <li>📰 Media Coverage — National Publication</li>
+                    <li>🏅 PROJECT X Elite Badge (Lifetime)</li>
+                </ul>
+                <div class="prize-glow-ring"></div>
+            </div>
+
+            <div class="prize-card glass-card prize-silver">
+                <div class="prize-rank">🥈 RANK 02</div>
+                <div class="prize-crown">⭐</div>
+                <div class="prize-title">RUNNER UP</div>
+                <div class="prize-amount">₹50,000</div>
+                <ul class="prize-perks">
+                    <li>💼 Internship Shortlisting — 3 Partners</li>
+                    <li>🎓 Online Course Subscriptions (1yr)</li>
+                    <li>🖥️ Premium Developer Toolkit</li>
+                    <li>🏅 PROJECT X Silver Badge</li>
+                </ul>
+                <div class="prize-glow-ring"></div>
+            </div>
+
+            <div class="prize-card glass-card prize-bronze">
+                <div class="prize-rank">🥉 RANK 03</div>
+                <div class="prize-crown">🔥</div>
+                <div class="prize-title">THIRD PLACE</div>
+                <div class="prize-amount">₹25,000</div>
+                <ul class="prize-perks">
+                    <li>🎁 Exclusive Swag Box — Hacker Edition</li>
+                    <li>📚 Learning Credits — ₹10,000 value</li>
+                    <li>🌐 Domain + Hosting — 1 Year Free</li>
+                    <li>🏅 PROJECT X Bronze Badge</li>
+                </ul>
+                <div class="prize-glow-ring"></div>
+            </div>
+
+        </div>
+        <div class="prize-special-row">
+            <div class="prize-special glass-card" style="--sc:#00F5FF">
+                <div class="ps-icon">🤖</div>
+                <div class="ps-title">BEST AI PROJECT</div>
+                <div class="ps-amount">₹15,000</div>
+            </div>
+            <div class="prize-special glass-card" style="--sc:#8B5CF6">
+                <div class="ps-icon">🔐</div>
+                <div class="ps-title">BEST CYBER PROJECT</div>
+                <div class="ps-amount">₹15,000</div>
+            </div>
+            <div class="prize-special glass-card" style="--sc:#FF2E63">
+                <div class="ps-icon">🌱</div>
+                <div class="ps-title">SOCIAL IMPACT AWARD</div>
+                <div class="ps-amount">₹10,000</div>
+            </div>
+            <div class="prize-special glass-card" style="--sc:#FFD700">
+                <div class="ps-icon">🚀</div>
+                <div class="ps-title">BEST FIRST HACK</div>
+                <div class="ps-amount">₹10,000</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ SPONSORS SECTION (Hologram Style) ══════ -->
+    <section id="sponsors" class="section-wrap">
+        <div class="section-header">
+            <div class="section-tag">// ALLIED_FORCES.db</div>
+            <h2 class="section-title">MISSION SPONSORS</h2>
+        </div>
+
+        <div class="sponsor-tier">
+            <div class="tier-label"><span>⬡</span> PLATINUM COMMAND <span>⬡</span></div>
+            <div class="sponsor-row platinum-row">
+                <div class="sponsor-holo" style="--h: #00F5FF">
+                    <div class="holo-name">NEXUS<span>CORP</span></div>
+                    <div class="holo-scanline"></div>
+                </div>
+                <div class="sponsor-holo" style="--h: #8B5CF6">
+                    <div class="holo-name">CYBER<span>LABS</span></div>
+                    <div class="holo-scanline"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sponsor-tier">
+            <div class="tier-label"><span>◈</span> GOLD OPERATIVE <span>◈</span></div>
+            <div class="sponsor-row gold-row">
+                <div class="sponsor-holo" style="--h: #FFD700">
+                    <div class="holo-name">QUANTUM<span>IO</span></div>
+                    <div class="holo-scanline"></div>
+                </div>
+                <div class="sponsor-holo" style="--h: #FF2E63">
+                    <div class="holo-name">REDLINE<span>AI</span></div>
+                    <div class="holo-scanline"></div>
+                </div>
+                <div class="sponsor-holo" style="--h: #00F5FF">
+                    <div class="holo-name">VOID<span>TECH</span></div>
+                    <div class="holo-scanline"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sponsor-tier">
+            <div class="tier-label"><span>◇</span> SILVER AGENT <span>◇</span></div>
+            <div class="sponsor-row silver-row">
+                <div class="sponsor-holo sm" style="--h: #aaa">AXIOM</div>
+                <div class="sponsor-holo sm" style="--h: #aaa">PRISM</div>
+                <div class="sponsor-holo sm" style="--h: #aaa">ZENITH</div>
+                <div class="sponsor-holo sm" style="--h: #aaa">NOVA</div>
+                <div class="sponsor-holo sm" style="--h: #aaa">SPARK</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ SCHEDULE SECTION ══════ -->
+    <section id="schedule" class="section-wrap">
+        <div class="section-header">
+            <div class="section-tag">// OPERATION_TIMELINE.log</div>
+            <h2 class="section-title">MISSION SCHEDULE</h2>
+        </div>
+        <div class="timeline">
+            <div class="timeline-item left">
+                <div class="tl-dot"></div>
+                <div class="glass-card tl-card">
+                    <div class="tl-time">DAY 01 — 09:00 AM</div>
+                    <h3>🔓 Gates Open</h3>
+                    <p>Hackers arrive, system credentials issued, teams assembled. Neural links established.</p>
+                </div>
+            </div>
+            <div class="timeline-item right">
+                <div class="tl-dot"></div>
+                <div class="glass-card tl-card">
+                    <div class="tl-time">DAY 01 — 11:00 AM</div>
+                    <h3>⚡ Hack Begins</h3>
+                    <p>Countdown hits zero. The Innovation Engine ignites. 48-hour clock begins.</p>
+                </div>
+            </div>
+            <div class="timeline-item left">
+                <div class="tl-dot"></div>
+                <div class="glass-card tl-card">
+                    <div class="tl-time">DAY 01 — 03:00 PM</div>
+                    <h3>🧠 Tech Talks</h3>
+                    <p>Industry leaders deliver classified briefings on AI, quantum, and Web3 frontiers.</p>
+                </div>
+            </div>
+            <div class="timeline-item right">
+                <div class="tl-dot"></div>
+                <div class="glass-card tl-card">
+                    <div class="tl-time">DAY 01 — 09:00 PM</div>
+                    <h3>🌙 Midnight Mission</h3>
+                    <p>Mini-challenges, code golf, and surprise hacker drops to earn bonus XP.</p>
+                </div>
+            </div>
+            <div class="timeline-item left">
+                <div class="tl-dot"></div>
+                <div class="glass-card tl-card">
+                    <div class="tl-time">DAY 02 — 11:00 AM</div>
+                    <h3>🔒 Code Lockdown</h3>
+                    <p>Final submissions. Repositories sealed. Hacking phase terminates. Judgement begins.</p>
+                </div>
+            </div>
+            <div class="timeline-item right">
+                <div class="tl-dot"></div>
+                <div class="glass-card tl-card">
+                    <div class="tl-time">DAY 02 — 04:00 PM</div>
+                    <h3>🏆 Awards Ceremony</h3>
+                    <p>Elite teams showcased. Winners revealed. Legacy forged. PROJECT X lives on.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ ACCESS TERMINAL SECTION ══════ -->
+    <section id="terminal" class="section-wrap terminal-section">
+        <div class="section-header">
+            <div class="section-tag">// SECURE_TERMINAL.sh — INTERACTIVE</div>
+            <h2 class="section-title">ACCESS TERMINAL</h2>
+        </div>
+        <div class="access-terminal-wrap glass-card" id="accessTerminal">
+            <div class="at-header">
+                <div class="at-dots">
+                    <span class="at-dot" style="background:#FF2E63"></span>
+                    <span class="at-dot" style="background:#FFD700"></span>
+                    <span class="at-dot" style="background:#00ff88"></span>
+                </div>
+                <div class="at-title">root@projectx:~ [ENCRYPTED]</div>
+                <div class="at-badge">■ LIVE</div>
+            </div>
+            <div class="at-output" id="termOutput"></div>
+            <div class="at-input-row">
+                <span class="at-prompt">root@projectx:~$</span>
+                <input type="text" id="termInput" class="at-input"
+                    placeholder="Type a command... (try: hack, status, help)" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="at-hint">💡 Commands: help &nbsp;|&nbsp; hack &nbsp;|&nbsp; access &nbsp;|&nbsp; status
+                &nbsp;|&nbsp; register &nbsp;|&nbsp; launch &nbsp;|&nbsp; clear &nbsp;|&nbsp; whoami &nbsp;|&nbsp; ls
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ FAQ SECTION ══════ -->
+    <section id="faq" class="section-wrap">
+        <div class="section-header">
+            <div class="section-tag">// INTEL_DATABASE.query</div>
+            <h2 class="section-title">CLASSIFIED FAQ</h2>
+        </div>
+        <div class="faq-list">
+            <div class="faq-item glass-card" onclick="toggleFaq(this)">
+                <div class="faq-q">Who can participate? <span class="faq-arrow">▶</span></div>
+                <div class="faq-a">Any student currently enrolled in an undergraduate or postgraduate program. Teams of
+                    2–4 agents accepted. Solo hackers welcome — you'll be assigned a unit.</div>
+            </div>
+            <div class="faq-item glass-card" onclick="toggleFaq(this)">
+                <div class="faq-q">Is there a registration fee? <span class="faq-arrow">▶</span></div>
+                <div class="faq-a">Negative. Access to PROJECT X is completely free. Your only investment is time,
+                    skill, and sleepless ambition.</div>
+            </div>
+            <div class="faq-item glass-card" onclick="toggleFaq(this)">
+                <div class="faq-q">What should I bring? <span class="faq-arrow">▶</span></div>
+                <div class="faq-a">Laptop, charger, valid student ID, and your neural backup. We provide food, caffeine,
+                    Wi-Fi, and classified mentorship sessions.</div>
+            </div>
+            <div class="faq-item glass-card" onclick="toggleFaq(this)">
+                <div class="faq-q">How are projects judged? <span class="faq-arrow">▶</span></div>
+                <div class="faq-a">Evaluated on: Innovation (30%), Technical Complexity (25%), Impact (25%), and
+                    Presentation (20%). Judges are senior engineers from top-tier tech corps.</div>
+            </div>
+            <div class="faq-item glass-card" onclick="toggleFaq(this)">
+                <div class="faq-q">What are the prizes? <span class="faq-arrow">▶</span></div>
+                <div class="faq-a">₹1,00,000 Grand Prize + internship offers + VC meetings + publication opportunities +
+                    PROJECT X Elite Badge — a mark recognized industry-wide.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ CTA SECTION ══════ -->
+    <section class="cta-section section-wrap">
+        <div class="cta-content glass-card">
+            <div class="cta-warning">⚠ CLASSIFIED OPERATION | ACCESS LEVEL: INNOVATOR</div>
+            <h2 class="cta-title glitch-title" data-text="READY TO HACK?">READY TO HACK?</h2>
+            <p class="cta-sub">Your mission, should you choose to accept it: <br />Build something the world has never
+                seen before. In 48 hours.</p>
+            <div class="cta-btns">
+                <button class="btn-primary" onclick="openModal('register')">
+                    <span>⚡ INITIATE REGISTRATION</span>
+                </button>
+                <button class="btn-secondary" onclick="openModal('login')">
+                    <span>🔐 AGENT LOG IN</span>
+                </button>
+            </div>
+            <div class="cta-encrypt-text">
+                &gt;&gt; ENCRYPTION: ENABLED &nbsp;|&nbsp; PROTOCOL: SECURE &nbsp;|&nbsp; STATUS: <span
+                    style="color:#00F5FF">ACCEPTING_AGENTS</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════ FOOTER ══════ -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-logo">PROJECT_X</div>
+            <div class="footer-links">
+                <a href="#">Privacy Protocol</a>
+                <a href="#">Terms of Engagement</a>
+                <a href="#">Contact Command</a>
+                <a href="#">Media Kit</a>
+            </div>
+            <div class="footer-social">
+                <a href="#" class="soc-btn">TW</a>
+                <a href="#" class="soc-btn">DC</a>
+                <a href="#" class="soc-btn">GH</a>
+                <a href="#" class="soc-btn">LI</a>
+            </div>
+            <p class="footer-copy">&copy; 2026 PROJECT X. All rights reserved. <br /><span
+                    style="color:#00F5FF; font-family:'Share Tech Mono'">[SYSTEM: operational] [SECURITY: encrypted]
+                    [STATUS: live]</span></p>
+        </div>
+    </footer>
+
+    <!-- ══════ MODAL ══════ -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+        <div class="modal glass-card" onclick="event.stopPropagation()" id="modalBox">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
